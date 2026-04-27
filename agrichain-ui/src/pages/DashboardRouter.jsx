@@ -340,7 +340,7 @@ function CustomerView({ crops, contract, reload, account }) {
                 </div>
                 
                 <button onClick={() => buyCrop(crop.id, crop.price)} className="mt-auto w-full bg-zinc-900 text-white font-black py-4 rounded-xl hover:bg-green-600 transition flex justify-center items-center gap-2 shadow-lg">
-                   Lock Funds & Buy
+                   Buy & Pay
                 </button>
               </div>
             </div>

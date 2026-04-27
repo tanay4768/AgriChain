@@ -32,9 +32,9 @@ export default function Landing() {
       {/* --- HERO SECTION --- */}
       <section className="pt-32 pb-20 px-6 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-12 min-h-[90vh]">
         <div className="lg:w-1/2 relative z-10">
-          <div className="inline-block bg-green-100 text-green-800 font-bold px-4 py-1.5 rounded-full text-sm mb-6 border border-green-200">
+          {/* <div className="inline-block bg-green-100 text-green-800 font-bold px-4 py-1.5 rounded-full text-sm mb-6 border border-green-200">
             🌾 Live on Local Testnet
-          </div>
+          </div> */}
           <h1 className="text-6xl md:text-[5.5rem] font-black leading-[0.9] tracking-tighter mb-6">
             OWN <br/><span className="text-green-600">THE YIELD.</span>
           </h1>
@@ -43,7 +43,7 @@ export default function Landing() {
           </p>
           <div className="flex gap-4">
             <button onClick={() => handleEntry('farmer')} className="flex items-center gap-2 bg-zinc-900 text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-zinc-800 transition shadow-xl">
-              Start Farming <ArrowRight size={20} />
+              Start Selling <ArrowRight size={20} />
             </button>
           </div>
         </div>
