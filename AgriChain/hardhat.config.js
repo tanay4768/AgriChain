@@ -6,6 +6,9 @@ module.exports = {
   networks: {
     ganache: {
       url: "http://127.0.0.1:7545", // Ensure this matches your Ganache RPC Server
-    }
+    },
+    accounts: {
+        mnemonic: "hair twenty future arrive sell assume envelope save bind fence wet innocent",
+      },
   }
 };

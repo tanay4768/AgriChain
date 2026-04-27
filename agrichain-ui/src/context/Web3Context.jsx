@@ -3,7 +3,7 @@ import { ethers } from 'ethers';
 
 export const Web3Context = createContext();
 
-const CONTRACT_ADDRESS = "0x783c99eE8A5adEA7A29bE52CfD94dB3e56B81392";
+const CONTRACT_ADDRESS = "0xAf1e12fdD0F7d46ce740570B7E6a90a7D1891b65";
 const CONTRACT_ABI = [
     {
       "anonymous": false,
@@ -228,43 +228,53 @@ export const Web3Provider = ({ children }) => {
   const [contract, setContract] = useState(null);
   const [role, setRole] = useState(null);
 
+  const initContract = async () => {
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+    const connectedContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+    setAccount(await signer.getAddress());
+    setContract(connectedContract);
+  };
+
   const connectWallet = async (selectedRole) => {
     if (!window.ethereum) return alert("Please install MetaMask!");
     try {
-      const provider = new ethers.BrowserProvider(window.ethereum);
-      await provider.send("eth_requestAccounts", []);
-      const signer = await provider.getSigner();
-      const connectedContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+      // FORCE MetaMask to ask for account selection every time
+      await window.ethereum.request({
+        method: 'wallet_requestPermissions',
+        params: [{ eth_accounts: {} }]
+      });
       
-      setAccount(await signer.getAddress());
-      setContract(connectedContract);
+      await window.ethereum.request({ method: "eth_requestAccounts" });
+      await initContract();
       setRole(selectedRole);
     } catch (error) {
       console.error(error);
     }
   };
 
-  // Automatically handle MetaMask account switching
+  const disconnect = () => {
+    setAccount(null);
+    setContract(null);
+    setRole(null);
+  };
+
   useEffect(() => {
     if (window.ethereum) {
-      window.ethereum.on('accountsChanged', (accounts) => {
-        if (accounts.length > 0) {
-          setAccount(accounts[0]);
-          // To be safe, we force a hard reload of the contract instance with the new signer
-          const provider = new ethers.BrowserProvider(window.ethereum);
-          provider.getSigner().then(signer => {
-            setContract(new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer));
-          });
+      const handleAccountsChanged = async (accounts) => {
+        if (accounts.length > 0 && role) {
+          await initContract(); 
         } else {
-          setAccount(null);
-          setContract(null);
+          disconnect();
         }
-      });
+      };
+      window.ethereum.on('accountsChanged', handleAccountsChanged);
+      return () => window.ethereum.removeListener('accountsChanged', handleAccountsChanged);
     }
-  }, []);
+  }, [role]);
 
   return (
-    <Web3Context.Provider value={{ account, contract, role, connectWallet }}>
+    <Web3Context.Provider value={{ account, contract, role, connectWallet, disconnect }}>
       {children}
     </Web3Context.Provider>
   );
